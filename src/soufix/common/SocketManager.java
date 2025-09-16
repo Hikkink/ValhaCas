@@ -76,7 +76,7 @@ public class SocketManager
   }
   public static void PACKET_ALL_CLASSE(GameClient out)
   {
-    send(out,"éG1,2,3,4,5,6,7,8,9,10,11,12");
+    send(out,"éG1,2,3,4,5,6,7,8,9,10,11,12,13,14,15");
     send(out,"érR");
   }
 
@@ -1309,18 +1309,17 @@ public class SocketManager
 
   }
 
-  public static void GAME_SEND_FIGHT_LIST_PACKET(GameClient out, GameMap map)
-  {
-    StringBuilder packet=new StringBuilder();
+  public static void GAME_SEND_FIGHT_LIST_PACKET(GameClient out) {
+    StringBuilder packet = new StringBuilder();
     packet.append("fL");
-    for(Fight entry : map.getFights())
-    {
-      if(packet.length()>2)
-        packet.append("|");
-      packet.append(entry.parseFightInfos());
+    for(GameMap map : Main.world.getMaps()) {  // Sin .values()
+      for(Fight entry : map.getFights()) {
+        if(packet.length() > 2)
+          packet.append("|");
+        packet.append(entry.parseFightInfos());
+      }
     }
-    send(out,packet.toString());
-
+    send(out, packet.toString());
   }
 
   public static void GAME_SEND_cMK_PACKET_TO_MAP(GameMap map, String suffix, int guid, String name, String msg)

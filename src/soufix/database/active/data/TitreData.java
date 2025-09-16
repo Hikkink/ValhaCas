@@ -15,70 +15,66 @@ import java.sql.SQLException;
 public class TitreData extends AbstractDAO<Object>
 {
 
-  public TitreData(HikariDataSource dataSource)
-  {
-    super(dataSource);
-  }
+	public TitreData(HikariDataSource dataSource)
+	{
+		super(dataSource);
+	}
 
-  @Override
-  public void load(Object obj)
-  {
-  }
+	@Override
+	public void load(Object obj)
+	{
+	}
 
-  @Override
-  public boolean update(Object obj)
-  {
-    return false;
-  }
+	@Override
+	public boolean update(Object obj)
+	{
+		return false;
+	}
 
-
-  public int load_titre() {
+	public int load_titre() {
 		int nbr;
 		Result result=null;
 		nbr = 0;
 		try {
 			try {
-				
-					 result =getData("SELECT * from titre");
-					 ResultSet RS=result.resultSet;
+				result =getData("SELECT * from titre");
+				ResultSet RS=result.resultSet;
 				while (RS.next()) {
 					World.Titre.put(RS.getInt("guid"), new Titre(RS.getInt("guid"), RS.getInt("color"), RS.getString("name")));
 					++nbr;
 				}
-				
 			} catch (SQLException e) {
 				e.printStackTrace();
 				nbr = 0;
 			}
 		} finally {
-			 super.close(result);
+			super.close(result);
 		}
 		return nbr;
 	}
-  public int load_succes_data() {
+
+	public int load_succes_data() {
 		int nbr;
 		Result result=null;
 		nbr = 0;
 		String Liste = null;
-		boolean first = false;
+		boolean first = true; // Corregido: debe ser true inicialmente
 		try {
 			try {
-					 result =getData("SELECT * from succes ORDER BY guid ASC");
-					 ResultSet RS=result.resultSet;
+				result =getData("SELECT * from succes ORDER BY guid ASC");
+				ResultSet RS=result.resultSet;
 				while (RS.next()) {
 					World.Succes_data.put(RS.getInt("guid"), new Succes_data(RS.getInt("guid"),RS.getString("name"), RS.getInt("type"),RS.getInt("args"),RS.getInt("recompense"),RS.getString("recompenseArgs"),RS.getInt("points"),RS.getInt("art"),RS.getInt("categoria")));
 
-			             if (first) {
-			                 first = false;
-			                 Liste += (RS.getInt("guid") + "~" + RS.getString("name") + "~" + RS.getInt("points")
-			                         + "~" + RS.getInt("categoria") + "~" + RS.getInt("art"));
-			             } else {
-			                 Liste += (";" + RS.getInt("guid") + "~" + RS.getString("name") + "~"
-			                         + RS.getInt("points") + "~" + RS.getInt("categoria") + "~"
-			                         + RS.getInt("art"));
-			             }
-					
-					
+					if (first) {
+						first = false;
+						Liste = (RS.getInt("guid") + "~" + RS.getString("name") + "~" + RS.getInt("points")
+								+ "~" + RS.getInt("categoria") + "~" + RS.getInt("art"));
+					} else {
+						Liste += (";" + RS.getInt("guid") + "~" + RS.getString("name") + "~"
+								+ RS.getInt("points") + "~" + RS.getInt("categoria") + "~"
+								+ RS.getInt("art"));
+					}
 					++nbr;
 				}
 				Main.world.Succes_packet = Liste;
@@ -87,10 +83,11 @@ public class TitreData extends AbstractDAO<Object>
 				nbr = 0;
 			}
 		} finally {
-			 super.close(result);
+			super.close(result);
 		}
 		return nbr;
 	}
+
 	public void load_titre(final int id) {
 		Result result=null;
 		try {
@@ -99,7 +96,6 @@ public class TitreData extends AbstractDAO<Object>
 				ResultSet RS=result.resultSet;
 				if(!RS.first())return;
 				World.Titre.put(RS.getInt("guid"), new Titre(RS.getInt("guid"), RS.getInt("color"), RS.getString("name")));
-				
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
@@ -108,6 +104,7 @@ public class TitreData extends AbstractDAO<Object>
 		}
 		return;
 	}
+
 	public boolean add_titre(int id ,String titre , int color) {
 		PreparedStatement p = null;
 		try {
@@ -124,27 +121,28 @@ public class TitreData extends AbstractDAO<Object>
 		}
 		return false;
 	}
-	 public int getNextIdtitre()
-	  {
-	    Result result=null;
-	    int guid=0;
-	    try
-	    {
-	      result=getData("SELECT guid FROM titre ORDER BY guid DESC LIMIT 1");
-	      ResultSet RS=result.resultSet;
 
-	      if(!RS.first())
-	        guid=1;
-	      else
-	        guid=RS.getInt("guid")+1;
-	    }
-	    catch(SQLException e)
-	    {
-	      super.sendError("titre getNextId",e);
-	    } finally
-	    {
-	      close(result);
-	    }
-	    return guid;
-	  }
+	public int getNextIdtitre()
+	{
+		Result result=null;
+		int guid=0;
+		try
+		{
+			result=getData("SELECT guid FROM titre ORDER BY guid DESC LIMIT 1");
+			ResultSet RS=result.resultSet;
+
+			if(!RS.first())
+				guid=1;
+			else
+				guid=RS.getInt("guid")+1;
+		}
+		catch(SQLException e)
+		{
+			super.sendError("titre getNextId",e);
+		} finally
+		{
+			close(result);
+		}
+		return guid;
+	}
 }

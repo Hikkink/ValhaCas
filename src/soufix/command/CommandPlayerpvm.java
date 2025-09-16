@@ -7,7 +7,7 @@ import soufix.client.other.Party;
 import soufix.client.other.Stats;
 import soufix.common.SocketManager;
 import soufix.database.Database;
-//import soufix.database.Database;
+import soufix.main.TitulosShop;
 import soufix.game.GameClient;
 import soufix.game.World;
 import soufix.game.action.ExchangeAction;
@@ -17,6 +17,7 @@ import soufix.main.Main;
 import soufix.object.GameObject;
 import soufix.client.other.Ornements;
 import soufix.other.Titre;
+
 
 public class CommandPlayerpvm {
 	private static String canal;
@@ -74,7 +75,37 @@ public class CommandPlayerpvm {
 		if(msg.length() > 6 && msg.substring(1, 7).equalsIgnoreCase("points")) {
 			perso.sendMessage("Vous avez <b>" + perso.getAccount().getPoints() + "</b> points boutique");
 			return true;
-		} 
+		}
+		if (msg.length() > 6 && msg.substring(1, 7).equalsIgnoreCase("titres")) {
+			StringBuilder titres = new StringBuilder();
+			for (Titre t : World.Titre.values()) {
+				String allTitles = perso.getAllTitle();
+				boolean hasTitle = false;
+				if(allTitles != null && !allTitles.isEmpty()) {
+					String[] titlesList = allTitles.split(",");
+					for(String title : titlesList) {
+						if(title.equals(String.valueOf(t.ID))) {
+							hasTitle = true;
+							break;
+						}
+					}
+				}
+
+				if (titres.length() > 0) {
+					titres.append(";");
+				}
+
+				// Mostrar todos los títulos con diferentes formatos según si los posee
+				if(hasTitle) {
+					titres.append(t.ID + "," + t.Content + "," + t.Color + ",0,T,,1"); // Poseído
+				} else {
+					titres.append(t.ID + "," + t.Content + "," + t.Color + ",1000,F,,1"); // Disponible para compra
+				}
+			}
+			perso.send("b5" + titres.toString());
+			return true;
+		}
+
 		if (msg.length() > 3 && msg.substring(1, 4).equalsIgnoreCase("all") || msg.length() > 5 && msg.substring(1, 6).equalsIgnoreCase("monde")) {
 			if (perso.noall) {
 				SocketManager.GAME_SEND_MESSAGE(perso,
@@ -659,6 +690,7 @@ public class CommandPlayerpvm {
 				return true;
 				
 			}
+
 			if (msg.length() > 8 && msg.substring(1, 9).equalsIgnoreCase("ornement")) {StringBuilder ornements = new StringBuilder();
 			for (Ornements o : World.getOrnements().values()) {
 
@@ -681,9 +713,12 @@ public class CommandPlayerpvm {
 			return true;
 		}}
 		if (msg.length() > 6 && msg.substring(1, 7).equalsIgnoreCase("titres")) {
+			// Cerrar cualquier intercambio activo
+			GameClient.leaveExchange(perso);
+
+			// Preparar datos de títulos poseídos para TitulosShop
 			StringBuilder titres = new StringBuilder();
-			for (Titre t : World.Titre.values()) {  // Usar World.Titre directamente
-				// Verificar si el jugador posee este título
+			for (Titre t : World.Titre.values()) {
 				String allTitles = perso.getAllTitle();
 				boolean hasTitle = false;
 				if(allTitles != null && !allTitles.isEmpty()) {
@@ -700,10 +735,12 @@ public class CommandPlayerpvm {
 					if (titres.length() > 0) {
 						titres.append(";");
 					}
-					titres.append(t.ID + "," + t.Content + ",T");
+					titres.append(t.ID + "," + t.Content + "," + t.Color + ",0,T,,1");
 				}
 			}
-			perso.send("b5" + titres.toString());
+
+			// Abrir TitulosShop con los datos preparados
+			TitulosShop.open(perso, titres.toString());
 			return true;
 		}
 

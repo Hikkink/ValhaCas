@@ -755,16 +755,16 @@ public boolean isBank_load() {
 	  }
     Database.getStatics().getAccountData().setLogged(this.id,0);
     Database.getStatics().getPlayerData().updateAllLogged(this.getId(),0);
-    //Database.getStatics().getPlayerData().update(player);
+    Database.getStatics().getPlayerData().update(player);
     if(player.getExchangeAction()!=null)
       GameClient.leaveExchange(player);
-    //if(player.getMount()!=null)
-    //  Database.getDynamics().getMountData().update(player.getMount());
+    if(player.getMount()!=null)
+     Database.getDynamics().getMountData().update(player.getMount());
     if(player.getFight()!=null)
     {
       if(player.getFight().playerDisconnect(player,false))
       {
-        //Database.getStatics().getPlayerData().update(player);
+        Database.getStatics().getPlayerData().update(player);
         return;
       }
     }

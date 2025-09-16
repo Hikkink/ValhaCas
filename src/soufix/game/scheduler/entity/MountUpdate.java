@@ -31,7 +31,9 @@ public class MountUpdate extends Updatable
       {
         short mapId=(short)Integer.parseInt(s);
         GameMap map=Main.world.getMap(mapId);
-        map.getMountPark().startMoveMounts();
+        if(map != null && map.getMountPark() != null) {
+          map.getMountPark().startMoveMounts();
+      }
       }
     }
   }

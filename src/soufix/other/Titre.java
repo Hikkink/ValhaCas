@@ -12,4 +12,6 @@ public class Titre {
         this.Color = c;
         this.Content = d;
     }
+
+
 }

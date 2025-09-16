@@ -795,7 +795,7 @@ public class ObjectAction
   			{
   				return;
   			};
-  			if(classe > 12 || classe < 1){
+  			if(classe > 15 || classe < 1){
 					  break;
 					  }
   			player0.setClasse(classe);

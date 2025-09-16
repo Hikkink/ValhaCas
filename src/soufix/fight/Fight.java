@@ -1181,6 +1181,8 @@ public class Fight
             case Constant.CLASS_SADIDA:
             case Constant.CLASS_XELOR:
             case Constant.CLASS_SRAM:
+            case Constant.CLASS_TYMADOR:
+            case Constant.CLASS_STEAMER:
               hasDisciple=true;
               break;
           }

@@ -2247,6 +2247,9 @@ public class World
       case Constant.CLASS_OSAMODAS: // osa
         temple=1546;
         break;
+      case Constant.CLASS_STEAMER: // ste
+        temple=1546;
+        break;
       case Constant.CLASS_ENUTROF: // énu
         temple=1470;
         break;
@@ -2259,6 +2262,9 @@ public class World
       case Constant.CLASS_ECAFLIP: // éca
         temple=1544;
         break;
+      case Constant.CLASS_ZOBALS: // ZOB
+        temple=1544;
+        break;
       case Constant.CLASS_ENIRIPSA: // éni
         temple=6928;
         break;
@@ -2266,6 +2272,9 @@ public class World
         temple=1549;
         break;
       case Constant.CLASS_CRA: // cra
+        temple=1558;
+        break;
+      case Constant.CLASS_TYMADOR: // tym
         temple=1558;
         break;
       case Constant.CLASS_SADIDA: // sadi

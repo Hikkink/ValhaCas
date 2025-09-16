@@ -269,6 +269,10 @@ public class Constant
   public static final int CLASS_SADIDA=10;
   public static final int CLASS_SACRIEUR=11;
   public static final int CLASS_PANDAWA=12;
+  public static final int CLASS_TYMADOR=13;
+  public static final int CLASS_ZOBALS=14;
+  public static final int CLASS_STEAMER=15;
+
   //Sexes
   public static final int SEX_MALE=0;
   public static final int SEX_FEMALE=1;
@@ -538,6 +542,10 @@ public class Constant
         return 7365;
       case 13:
         return 7427;
+      case 14:
+        return 7427;
+      case 15:
+        return 7427;
     }
     return pos;
   }
@@ -573,6 +581,10 @@ public class Constant
       case 12:
         return 249;
       case 13:
+        return 282;
+      case 14:
+        return 282;
+      case 15:
         return 282;
     }
     return pos;
@@ -679,6 +691,7 @@ public class Constant
       case Constant.CLASS_PANDAWA:
         pos=236;
         break;
+
     }
     return pos;*/
   }
@@ -698,6 +711,11 @@ public class Constant
         start.put(72,'c');//Invisibilité
         start.put(65,'d');//Piege sournois
         break;
+      case CLASS_TYMADOR:
+        start.put(3001,'b');//Sournoiserie
+        start.put(3002,'c');//Invisibilité
+        start.put(3003,'d');//Piege sournois
+        break;
       case CLASS_ENIRIPSA:
         start.put(125,'b');//Mot Interdit
         start.put(128,'c');//Mot de Frayeur
@@ -707,6 +725,11 @@ public class Constant
         start.put(102,'b');//Pile ou Face
         start.put(103,'c');//Chance d'ecaflip
         start.put(105,'d');//Bond du felin
+        break;
+      case CLASS_ZOBALS:
+        start.put(2201,'b');//Pile ou Face
+        start.put(2202,'c');//Chance d'ecaflip
+        start.put(2203,'d');//Bond du felin
         break;
       case CLASS_CRA:
         start.put(161,'b');//Fleche Magique
@@ -727,6 +750,11 @@ public class Constant
         start.put(34,'b');//Invocation de tofu
         start.put(21,'c');//Griffe Spectrale
         start.put(23,'d');//Cri de l'ours
+        break;
+      case CLASS_STEAMER:
+        start.put(3010,'b');//Invocation de tofu
+        start.put(3011,'c');//Griffe Spectrale
+        start.put(3012,'d');//Cri de l'ours
         break;
       case CLASS_XELOR:
         start.put(82,'b');//Contre
@@ -767,6 +795,11 @@ public class Constant
         start.put(72,Main.world.getSort(72).getStatsByLevel(1));//Invisibilité
         start.put(65,Main.world.getSort(65).getStatsByLevel(1));//Piege sournois
         break;
+      case CLASS_TYMADOR:
+        start.put(3001,Main.world.getSort(61).getStatsByLevel(1));//Sournoiserie
+        start.put(3002,Main.world.getSort(72).getStatsByLevel(1));//Invisibilité
+        start.put(3003,Main.world.getSort(65).getStatsByLevel(1));//Piege sournois
+        break;
       case CLASS_ENIRIPSA:
         start.put(125,Main.world.getSort(125).getStatsByLevel(1));//Mot Interdit
         start.put(128,Main.world.getSort(128).getStatsByLevel(1));//Mot de Frayeur
@@ -776,6 +809,11 @@ public class Constant
         start.put(102,Main.world.getSort(102).getStatsByLevel(1));//Pile ou Face
         start.put(103,Main.world.getSort(103).getStatsByLevel(1));//Chance d'ecaflip
         start.put(105,Main.world.getSort(105).getStatsByLevel(1));//Bond du felin
+        break;
+      case CLASS_ZOBALS:
+        start.put(2201,Main.world.getSort(102).getStatsByLevel(1));//Pile ou Face
+        start.put(2202,Main.world.getSort(103).getStatsByLevel(1));//Chance d'ecaflip
+        start.put(2203,Main.world.getSort(105).getStatsByLevel(1));//Bond du felin
         break;
       case CLASS_CRA:
         start.put(161,Main.world.getSort(161).getStatsByLevel(1));//Fleche Magique
@@ -796,6 +834,11 @@ public class Constant
         start.put(34,Main.world.getSort(34).getStatsByLevel(1));//Invocation de tofu
         start.put(21,Main.world.getSort(21).getStatsByLevel(1));//Griffe Spectrale
         start.put(23,Main.world.getSort(23).getStatsByLevel(1));//Cri de l'ours
+        break;
+      case CLASS_STEAMER:
+        start.put(3210,Main.world.getSort(34).getStatsByLevel(1));//Invocation de tofu
+        start.put(3211,Main.world.getSort(21).getStatsByLevel(1));//Griffe Spectrale
+        start.put(3212,Main.world.getSort(23).getStatsByLevel(1));//Cri de l'ours
         break;
       case CLASS_XELOR:
         start.put(82,Main.world.getSort(82).getStatsByLevel(1));//Contre
@@ -873,6 +916,14 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_TYMADOR:
+            if(val<50)
+              return 1;
+            if(val<200)
+              return 2;
+              return 3;
+
+
           case CLASS_OSAMODAS:
             if(val<100)
               return 1;
@@ -883,6 +934,14 @@ public class Constant
             if(val<400)
               return 4;
             return 5;
+
+          case CLASS_STEAMER:
+            if(val<50)
+              return 1;
+            if(val<250)
+              return 2;
+            return 3;
+
 
           case CLASS_ENIRIPSA:
             if(val<100)
@@ -946,6 +1005,16 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_ZOBALS:
+            if(val<100)
+              return 1;
+            if(val<200)
+              return 2;
+            if(val<300)
+              return 3;
+             return 4;
+
+
           case CLASS_IOP:
             if(val<100)
               return 1;
@@ -1002,6 +1071,13 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_TYMADOR:
+            if(val<50)
+              return 1;
+            if(val<200)
+              return 2;
+            return 3;
+
           case CLASS_SADIDA:
             if(val<100)
               return 1;
@@ -1053,7 +1129,25 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_STEAMER:
+            if(val<50)
+              return 1;
+            if(val<250)
+              return 2;
+             return 3;
+
           case CLASS_ECAFLIP:
+            if(val<100)
+              return 1;
+            if(val<200)
+              return 2;
+            if(val<300)
+              return 3;
+            if(val<400)
+              return 4;
+            return 5;
+
+          case CLASS_ZOBALS:
             if(val<100)
               return 1;
             if(val<200)
@@ -1130,6 +1224,13 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_TYMADOR:
+            if(val<50)
+              return 1;
+            if(val<200)
+              return 2;
+              return 3;
+
           case CLASS_SADIDA:
             if(val<100)
               return 1;
@@ -1192,6 +1293,17 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_ZOBALS:
+            if(val<100)
+              return 1;
+            if(val<200)
+              return 2;
+            if(val<300)
+              return 3;
+            if(val<400)
+              return 4;
+            return 5;
+
           case CLASS_CRA:
             if(val<100)
               return 1;
@@ -1213,6 +1325,14 @@ public class Constant
             if(val<400)
               return 4;
             return 5;
+
+          case CLASS_STEAMER:
+            if(val<50)
+              return 1;
+            if(val<250)
+              return 2;
+            return 3;
+
         }
         break;
       case 15://Intelligence
@@ -1258,6 +1378,14 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_TYMADOR:
+            if(val<50)
+              return 1;
+            if(val<200)
+              return 2;
+            return 3;
+
+
           case CLASS_SADIDA:
             if(val<100)
               return 1;
@@ -1331,7 +1459,27 @@ public class Constant
               return 4;
             return 5;
 
+          case CLASS_STEAMER:
+            if(val<50)
+              return 1;
+            if(val<250)
+              return 2;
+            if(val<300)
+              return 3;
+
+
           case CLASS_ECAFLIP:
+            if(val<100)
+              return 1;
+            if(val<200)
+              return 2;
+            if(val<300)
+              return 3;
+            if(val<400)
+              return 4;
+            return 5;
+
+          case CLASS_ZOBALS:
             if(val<100)
               return 1;
             if(val<200)
@@ -1429,6 +1577,45 @@ public class Constant
           perso.learnSpell(1902,1,true,false,false);//Invocation de Dopeul Osamodas
         break;
 
+      case CLASS_STEAMER:
+        if(lvl==3)
+          perso.learnSpell(3213,1,true,false,false);//Bénédiction Animale
+        if(lvl==6)
+          perso.learnSpell(3214,1,true,false,false);//Déplacement Félin
+        if(lvl==9)
+          perso.learnSpell(3215,1,true,false,false);//Invocation de Bouftou
+        if(lvl==13)
+          perso.learnSpell(3216,1,true,false,false);//Crapaud
+        if(lvl==17)
+          perso.learnSpell(3217,1,true,false,false);//Invocation de Prespic
+        if(lvl==21)
+          perso.learnSpell(3218,1,true,false,false);//Fouet
+        if(lvl==26)
+          perso.learnSpell(3219,1,true,false,false);//Piqére Motivante
+        if(lvl==31)
+          perso.learnSpell(3220,1,true,false,false);//Corbeau
+        if(lvl==36)
+          perso.learnSpell(3221,1,true,false,false);//Griffe Cinglante
+        if(lvl==42)
+          perso.learnSpell(3222,1,true,false,false);//Soin Animal
+        if(lvl==48)
+          perso.learnSpell(3223,1,true,false,false);//Invocation de Sanglier
+        if(lvl==54)
+          perso.learnSpell(3224,1,true,false,false);//Frappe du Craqueleur
+        if(lvl==60)
+          perso.learnSpell(3225,1,true,false,false);//Résistance Naturelle
+        if(lvl==70)
+          perso.learnSpell(3226,1,true,false,false);//Crocs du Mulou
+        if(lvl==80)
+          perso.learnSpell(3227,1,true,false,false);//Invocation de Bwork Mage
+        if(lvl==90)
+          perso.learnSpell(3228,1,true,false,false);//Invocation de Craqueleur
+        if(lvl==100)
+          perso.learnSpell(3229,1,true,false,false);//Invocation de Dragonnet Rouge
+        if(lvl==200)
+          perso.learnSpell(3230,1,true,false,false);//Invocation de Dopeul Osamodas
+        break;
+
       case CLASS_ENUTROF:
         if(lvl==3)
           perso.learnSpell(49,1,true,false,false);//Pelle Fantomatique
@@ -1507,6 +1694,46 @@ public class Constant
           perso.learnSpell(1904,1,true,false,false);//Invocation de Dopeul Sram
         break;
 
+      case CLASS_TYMADOR:
+        if(lvl==3)
+          perso.learnSpell(3004,1,true,false,false);//Poison insidieux
+        if(lvl==6)
+          perso.learnSpell(3005,1,true,false,false);//Fourvoiement
+        if(lvl==9)
+          perso.learnSpell(3006,1,true,false,false);//Coup Sournois
+        if(lvl==13)
+          perso.learnSpell(3007,1,true,false,false);//Double
+        if(lvl==17)
+          perso.learnSpell(3008,1,true,false,false);//Repérage
+        if(lvl==21)
+          perso.learnSpell(3009,1,true,false,false);//Piége de Masse
+        if(lvl==26)
+          perso.learnSpell(3010,1,true,false,false);//Invisibilité d'Autrui
+        if(lvl==31)
+          perso.learnSpell(3011,1,true,false,false);//Piége Empoisonné
+        if(lvl==36)
+          perso.learnSpell(3012,1,true,false,false);//Concentration de Chakra
+        if(lvl==42)
+          perso.learnSpell(3013,1,true,false,false);//Piége d'Immobilisation
+        if(lvl==48)
+          perso.learnSpell(3014,1,true,false,false);//Piége de Silence
+        if(lvl==54)
+          perso.learnSpell(3015,1,true,false,false);//Piége répulsif
+        if(lvl==60)
+          perso.learnSpell(3016,1,true,false,false);//Peur
+        if(lvl==70)
+          perso.learnSpell(3017,1,true,false,false);//Arnaque
+        if(lvl==80)
+          perso.learnSpell(3018,1,true,false,false);//Pulsion de Chakra
+        if(lvl==90)
+          perso.learnSpell(3019,1,true,false,false);//Attaque Mortelle
+        if(lvl==100)
+          perso.learnSpell(3020,1,true,false,false);//Piége Mortel
+        if(lvl==200)
+          perso.learnSpell(3021,1,true,false,false);//Invocation de Dopeul Sram
+        break;
+
+
       case CLASS_XELOR:
         if(lvl==3)
           perso.learnSpell(84,1,true,false,false);//Gelure
@@ -1583,6 +1810,45 @@ public class Constant
           perso.learnSpell(120,1,true,false,false);//Destin d'Ecaflip
         if(lvl==200)
           perso.learnSpell(1906,1,true,false,false);//Invocation de Dopeul Ecaflip
+        break;
+
+      case CLASS_ZOBALS:
+        if(lvl==3)
+          perso.learnSpell(2204,1,true,false,false);//Bluff
+        if(lvl==6)
+          perso.learnSpell(2205,1,true,false,false);//Perception
+        if(lvl==9)
+          perso.learnSpell(2206,1,true,false,false);//Contrecoup
+        if(lvl==13)
+          perso.learnSpell(2207,1,true,false,false);//Tréfle
+        if(lvl==17)
+          perso.learnSpell(2208,1,true,false,false);//Tout ou rien
+        if(lvl==21)
+          perso.learnSpell(2209,1,true,false,false);//Roulette
+        if(lvl==26)
+          perso.learnSpell(2210,1,true,false,false);//Topkaj
+        if(lvl==31)
+          perso.learnSpell(2211,1,true,false,false);//Langue Répeuse
+        if(lvl==36)
+          perso.learnSpell(2212,1,true,false,false);//Roue de la Fortune
+        if(lvl==42)
+          perso.learnSpell(2213,1,true,false,false);//Griffe Invocatrice
+        if(lvl==48)
+          perso.learnSpell(2214,1,true,false,false);//Esprit Félin
+        if(lvl==54)
+          perso.learnSpell(2215,1,true,false,false);//Odorat
+        if(lvl==60)
+          perso.learnSpell(2216,1,true,false,false);//Réflexes
+        if(lvl==70)
+          perso.learnSpell(2217,1,true,false,false);//Griffe Joueuse
+        if(lvl==80)
+          perso.learnSpell(2218,1,true,false,false);//Griffe de Ceangal
+        if(lvl==90)
+          perso.learnSpell(2219,1,true,false,false);//Rekop
+        if(lvl==100)
+          perso.learnSpell(2220,1,true,false,false);//Destin d'Ecaflip
+        if(lvl==200)
+          perso.learnSpell(2221,1,true,false,false);//Invocation de Dopeul Ecaflip
         break;
 
       case CLASS_ENIRIPSA:
@@ -3927,14 +4193,20 @@ public class Constant
         return 422;
       case Constant.CLASS_OSAMODAS:
         return 420;
+      case Constant.CLASS_STEAMER:
+        return 3209;
       case Constant.CLASS_ENUTROF:
         return 425;
       case Constant.CLASS_SRAM:
         return 416;
+      case Constant.CLASS_TYMADOR:
+        return 3000;
       case Constant.CLASS_XELOR:
         return 424;
       case Constant.CLASS_ECAFLIP:
         return 412;
+      case Constant.CLASS_ZOBALS:
+        return 2200;
       case Constant.CLASS_ENIRIPSA:
         return 427;
       case Constant.CLASS_IOP:

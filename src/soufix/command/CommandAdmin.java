@@ -4480,6 +4480,12 @@ public class CommandAdmin extends AdminUser
         return "Sac";
       case Constant.CLASS_PANDAWA:
         return "Pan";
+      case Constant.CLASS_TYMADOR:
+        return "Tym";
+      case Constant.CLASS_ZOBALS:
+        return "Zob";
+      case Constant.CLASS_STEAMER:
+        return "Ste";
       default:
         return "Unk";
     }

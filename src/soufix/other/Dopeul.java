@@ -152,13 +152,19 @@ public class Dopeul
         return 10306;
       case Constant.CLASS_OSAMODAS:
         return 10308;
+      case Constant.CLASS_STEAMER:
+        return 10308;
       case Constant.CLASS_ENUTROF:
         return 10305;
       case Constant.CLASS_SRAM:
         return 10312;
+      case Constant.CLASS_TYMADOR:
+        return 10312;
       case Constant.CLASS_XELOR:
         return 10313;
       case Constant.CLASS_ECAFLIP:
+        return 10303;
+      case Constant.CLASS_ZOBALS:
         return 10303;
       case Constant.CLASS_ENIRIPSA:
         return 10304;

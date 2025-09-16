@@ -4848,6 +4848,57 @@ public class Action
           return true;
         }
       }
+      case 475: //Tymador item rewards
+      {
+        if(player.getClasse()==13)
+        {
+          final int tID=Integer.parseInt(this.args);
+          final ObjectTemplate t=Main.world.getObjTemplate(tID);
+          final GameObject obj3=t.createNewItem(1,false);
+          if(player.addObjet(obj3,true))
+          {
+            World.addGameObject(obj3,true);
+            SocketManager.GAME_SEND_MESSAGE(player,"You have gained a Tymador artifact!");
+          }
+          SocketManager.GAME_SEND_Ow_PACKET(player);
+          return true;
+        }
+      }
+
+      case 476: //Zobals
+      {
+        if(player.getClasse()==14)
+        {
+          final int tID=Integer.parseInt(this.args);
+          final ObjectTemplate t=Main.world.getObjTemplate(tID);
+          final GameObject obj3=t.createNewItem(1,false);
+          if(player.addObjet(obj3,true))
+          {
+            World.addGameObject(obj3,true);
+            SocketManager.GAME_SEND_MESSAGE(player,"You have gained a Zobals artifact!");
+          }
+          SocketManager.GAME_SEND_Ow_PACKET(player);
+          return true;
+        }
+      }
+
+      case 477: //Steamer
+      {
+        if(player.getClasse()==14)
+        {
+          final int tID=Integer.parseInt(this.args);
+          final ObjectTemplate t=Main.world.getObjTemplate(tID);
+          final GameObject obj3=t.createNewItem(1,false);
+          if(player.addObjet(obj3,true))
+          {
+            World.addGameObject(obj3,true);
+            SocketManager.GAME_SEND_MESSAGE(player,"You have gained a Steamer artifact!");
+          }
+          SocketManager.GAME_SEND_Ow_PACKET(player);
+          return true;
+        }
+      }
+
       case 471: //Pandawa-only item rewards
       {
         if(player.getClasse()==12)

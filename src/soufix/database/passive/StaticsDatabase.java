@@ -80,8 +80,8 @@ public class StaticsDatabase
       config.setConnectionInitSql("SHOW TABLES;");
       config.setAllowPoolSuspension(true);
       config.setConnectionTestQuery("SHOW TABLES;");
-      config.setMaxLifetime(60000);
-      config.setIdleTimeout(60000);
+      config.setMaxLifetime(120000);
+      config.setIdleTimeout(30000);
       config.setConnectionTimeout(2000);
       config.setKeepaliveTime(50000);
       config.setMinimumIdle(5);

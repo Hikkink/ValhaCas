@@ -213,6 +213,7 @@ private String _savePos;
   public boolean afterFight=false;
   public boolean boutique=false;
   public boolean tokenShop=false;
+  public boolean titulosShop=false;
   private int tokens;
   //private int apExo;
   //private int mpExo;
@@ -586,7 +587,7 @@ public ArrayList<Integer> getIsCraftingType()
         z.append(i.getKey());
       }
     }
-    if(classe>12||classe<1)
+    if(classe>15||classe<1)
       return null;
     if(sexe<0||sexe>1)
       return null;
@@ -602,7 +603,7 @@ public ArrayList<Integer> getIsCraftingType()
     if(!Database.getStatics().getPlayerData().add(perso))
       return null;
     Main.world.addPlayer(perso);
-    if(Config.singleton.serverId != 6)
+    if(Config.singleton.serverId != 1)
     for (final ObjectTemplate t : Main.world.getItemSet(5).getItemTemplates()) {
 		final GameObject obj = t.createNewItem(1, true);
 		if (perso.addObjet(obj, true)) {
@@ -978,7 +979,7 @@ public void setTotal_reculte() {
     SocketManager.GAME_SEND_ALTER_GM_PACKET(this.getCurMap(),this);
     SocketManager.GAME_SEND_Ow_PACKET(this);
     SocketManager.GAME_SEND_STATS_PACKET(this);
-   // Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public void setBenediction(int id)
@@ -1011,7 +1012,7 @@ public void setTotal_reculte() {
     SocketManager.GAME_SEND_ALTER_GM_PACKET(this.getCurMap(),this);
     SocketManager.GAME_SEND_Ow_PACKET(this);
     SocketManager.GAME_SEND_STATS_PACKET(this);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public void setMalediction(int id)
@@ -1045,7 +1046,7 @@ public void setTotal_reculte() {
       SocketManager.GAME_SEND_ALTER_GM_PACKET(this.getCurMap(),this);
       SocketManager.GAME_SEND_Ow_PACKET(this);
       SocketManager.GAME_SEND_STATS_PACKET(this);
-     // Database.getStatics().getPlayerData().update(this);
+      Database.getStatics().getPlayerData().update(this);
     }
   }
 
@@ -1071,7 +1072,7 @@ public void setTotal_reculte() {
     SocketManager.GAME_SEND_ALTER_GM_PACKET(this.getCurMap(),this);
     SocketManager.GAME_SEND_Ow_PACKET(this);
     SocketManager.GAME_SEND_STATS_PACKET(this);
-   // Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public void setCandy(int id)
@@ -1111,7 +1112,7 @@ public void setTotal_reculte() {
     World.addGameObject(obj,true);
     SocketManager.GAME_SEND_Ow_PACKET(this);
     SocketManager.GAME_SEND_STATS_PACKET(this);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public void calculTurnCandy()
@@ -1219,13 +1220,24 @@ public void setTotal_reculte() {
   }
 
   //v2.1 - alltitle nullpointerexception fix
-  public String getAllTitle()
-  {
-  //  _allTitle=Database.getStatics().getPlayerData().loadTitles(this.getId());
-   // if(_allTitle!=null)
-   //   return _allTitle;
-   // else
-     return "";
+  public boolean hasTitle(int titleId) {
+    String allTitles = getAllTitle();
+    if(allTitles != null && !allTitles.isEmpty()) {
+      String[] titlesList = allTitles.split(",");
+      for(String title : titlesList) {
+        if(title.equals(String.valueOf(titleId))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  public String getAllTitle() {
+    if(_allTitle == null) {
+      _allTitle = Database.getStatics().getPlayerData().loadTitles(this.getId());
+    }
+    return _allTitle != null ? _allTitle : "";
   }
 
   public void setAllTitle(String title)
@@ -1317,8 +1329,8 @@ public void setTotal_reculte() {
         if(SS==null)
           continue;
         sorts.append(SS.getSpellID()).append(";").append(SS.getLevel()).append(";");
-        if(_saveSortsPlaces.get(key)!=null)
-          sorts.append(_saveSortsPlaces.get(key));
+        if(_sortsPlaces.get(SS.getSpellID())!=null)
+          sorts.append(_sortsPlaces.get(SS.getSpellID()));
         else
           sorts.append("_");
         sorts.append(",");
@@ -1335,8 +1347,8 @@ public void setTotal_reculte() {
         if(SS==null)
           continue;
         sorts.append(SS.getSpellID()).append(";").append(SS.getLevel()).append(";");
-        if(_sortsPlaces.get(key)!=null)
-          sorts.append(_sortsPlaces.get(key));
+        if(_sortsPlaces.get(SS.getSpellID())!=null)
+          sorts.append(_sortsPlaces.get(SS.getSpellID()));
         else
           sorts.append("_");
         sorts.append(",");
@@ -1702,7 +1714,7 @@ public void setTotal_reculte() {
         SocketManager.GAME_SEND_Im_PACKET(this,"03;"+spellID);
       }
      // if(save)
-     //   Database.getStatics().getPlayerData().update(this);
+      Database.getStatics().getPlayerData().update(this);
       return true;
     }
   }
@@ -1736,7 +1748,7 @@ public void setTotal_reculte() {
     this._sortsPlaces.remove(spell);
     SocketManager.GAME_SEND_SPELL_LIST(this);
     SocketManager.GAME_SEND_STATS_PACKET(this);
-   // Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
     return true;
   }
 
@@ -1768,7 +1780,7 @@ public void setTotal_reculte() {
       SocketManager.GAME_SEND_STATS_PACKET(perso);
     }
     //if(save)
-     // Database.getStatics().getPlayerData().update(this);
+     Database.getStatics().getPlayerData().update(this);
     return true;
   }
 
@@ -1784,7 +1796,7 @@ public void setTotal_reculte() {
       if(learnSpell(spellID,AncLevel+1,true,false,false))
       {
         _spellPts-=AncLevel;
-        //Database.getStatics().getPlayerData().update(this);
+        Database.getStatics().getPlayerData().update(this);
         return true;
       }
       else
@@ -1812,7 +1824,7 @@ public void setTotal_reculte() {
     {
       if(learnSpell(spellID,AncLevel+1,true,false,false))
       {
-        //Database.getStatics().getPlayerData().update(this);
+        Database.getStatics().getPlayerData().update(this);
         return true;
       }
       else
@@ -1837,7 +1849,7 @@ public void setTotal_reculte() {
       if(getSortStatBySortIfHas(i.getValue().getSpell().getSpellID())==null)
         continue;
       learnSpell(i.getValue().getSpell().getSpellID(),i.getValue().getLevel()+1,true,false,false);
-       // Database.getStatics().getPlayerData().update(this);
+       Database.getStatics().getPlayerData().update(this);
     }
   }
 
@@ -1854,7 +1866,7 @@ public void setTotal_reculte() {
     if(learnSpell(spellID,1,true,false,false))
     {
       _spellPts+=Formulas.spellCost(AncLevel);
-      //Database.getStatics().getPlayerData().update(this);
+      Database.getStatics().getPlayerData().update(this);
       return true;
     }
     else
@@ -1972,7 +1984,7 @@ public void setTotal_reculte() {
     if(this.fight==null)
       SocketManager.GAME_SEND_STATS_PACKET(this);
     //if(!join)
-    //  Database.getStatics().getPlayerData().update(this);
+     Database.getStatics().getPlayerData().update(this);
   }
 
   public boolean isMorph()
@@ -1989,7 +2001,7 @@ public void setTotal_reculte() {
   {
     this.setGfxId(this.getClasse()*10+this.getSexe());
     SocketManager.GAME_SEND_ALTER_GM_PACKET(this.curMap,this);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public void unsetFullMorph()
@@ -2018,7 +2030,7 @@ public void setTotal_reculte() {
       SocketManager.GAME_SEND_STATS_PACKET(this);
       SocketManager.GAME_SEND_ALTER_GM_PACKET(this.curMap,this);
     }
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public String parseSpellList()
@@ -2038,7 +2050,7 @@ public void setTotal_reculte() {
     replace_SpellInBook(Place);
     _sortsPlaces.remove(SpellID);
     _sortsPlaces.put(SpellID,Place);
-   // Database.getStatics().getPlayerData().update(this);
+   Database.getStatics().getPlayerData().update(this);
   }
 
   private void replace_SpellInBook(char Place)
@@ -3097,7 +3109,7 @@ public void setTotal_reculte() {
       }
     }
     SocketManager.GAME_SEND_STATS_PACKET(this);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public boolean isMuted()
@@ -3145,7 +3157,7 @@ public void setTotal_reculte() {
 		  return;
     objects.put(newObj.getGuid(),newObj);
     SocketManager.GAME_SEND_OAKO_PACKET(this,newObj);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
     /*if(newObj!=null)
     {
       if(newObj.modification==0)
@@ -3722,7 +3734,7 @@ public void setTotal_reculte() {
       return;
     this.curMap=Main.world.getMap(newMapID);
     this.curCell=Main.world.getMap(newMapID).getCase(newCellID);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
 
@@ -3961,7 +3973,7 @@ public void setTotal_reculte() {
     if(getParty()!=null)
       getParty().leave(this);
     resetVars();
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
     set_isClone(true);
     Main.world.unloadPerso(this.getId());
   }
@@ -4104,8 +4116,8 @@ public void setTotal_reculte() {
     }
     SocketManager.GAME_SEND_Ow_PACKET(this);
 
-    //Database.getStatics().getPlayerData().update(this);
-    //Database.getDynamics().getBankData().update(account);
+    Database.getStatics().getPlayerData().update(this);
+    Database.getDynamics().getBankData().update(account);
   }
 
   private GameObject getSimilarBankItem(GameObject exGameObject)
@@ -4198,8 +4210,8 @@ public void setTotal_reculte() {
 
     SocketManager.GAME_SEND_Ow_PACKET(this);
 
-    //Database.getStatics().getPlayerData().update(this);
-   // Database.getDynamics().getBankData().update(account);
+    Database.getStatics().getPlayerData().update(this);
+   Database.getDynamics().getBankData().update(account);
   }
 
   /**
@@ -4727,7 +4739,7 @@ public void setTotal_reculte() {
       case '+':
         setShowWings(true);
         SocketManager.GAME_SEND_ALTER_GM_PACKET(this.curMap,this);
-       // Database.getStatics().getPlayerData().update(this);
+        Database.getStatics().getPlayerData().update(this);
         break;
       case '-':
         if(Config.getInstance().HEROIC)
@@ -4740,7 +4752,7 @@ public void setTotal_reculte() {
           setShowWings(false);
           _honor-=hloose;
           SocketManager.GAME_SEND_ALTER_GM_PACKET(this.curMap,this);
-          //Database.getStatics().getPlayerData().update(this);
+          Database.getStatics().getPlayerData().update(this);
           break;
         }
     }
@@ -4898,7 +4910,7 @@ public void setTotal_reculte() {
     {
       _zaaps.add(mapId);
       SocketManager.GAME_SEND_Im_PACKET(this,"024");
-      //Database.getStatics().getPlayerData().update(this);
+      Database.getStatics().getPlayerData().update(this);
     }
   }
 
@@ -5454,7 +5466,7 @@ public void setTotal_reculte() {
   public void setWife(int id)
   {
     this.wife=id;
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public String get_wife_friendlist()
@@ -5538,7 +5550,7 @@ public void setTotal_reculte() {
       SocketManager.GAME_SEND_Im_PACKET(this,"047;"+Main.world.getPlayer(wife).getName());
 
     wife=0;
-   // Database.getStatics().getPlayerData().update(this);
+   Database.getStatics().getPlayerData().update(this);
   }
 
   public int getWife()
@@ -5975,7 +5987,7 @@ public void setTotal_reculte() {
       }
     }
     SocketManager.GAME_SEND_Ow_PACKET(this);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   private GameObject getSimilarStoreItem(GameObject exGameObject)
@@ -6032,7 +6044,7 @@ public void setTotal_reculte() {
       }
     }
     SocketManager.GAME_SEND_Ow_PACKET(this);
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public void removeStoreItem(int guid)
@@ -6240,7 +6252,7 @@ public void setTotal_reculte() {
         }
         break;
     }
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public void leaveEnnemyFactionAndPay(Player perso)
@@ -6412,7 +6424,7 @@ public void setTotal_reculte() {
         }
         break;
     }
-    //Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
     SocketManager.GAME_SEND_STATS_PACKET(perso);
   }
 
@@ -6533,7 +6545,7 @@ public void setTotal_reculte() {
       setSpeed(-40);
     }
     teleportWithoutBlocked(mapID,cellID);
-   // Database.getStatics().getPlayerData().update(this);
+    Database.getStatics().getPlayerData().update(this);
   }
 
   public GameObject getItemGuid(int IDtemplate)

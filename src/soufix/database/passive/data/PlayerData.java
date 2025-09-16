@@ -173,63 +173,78 @@ public class PlayerData extends AbstractDAO<Player>
     }
     return player;
   }
- 
 
   public void loadByAccountId(int id)
   {
     try
     {
-      Account account=Main.world.getAccount(id);
-      if(account!=null)
-        if(account.getPlayers()!=null)
-          account.getPlayers().values().stream().filter(p -> p!=null).forEach(Main.world::verifyClone);
+      Account account = Main.world.getAccount(id);
+      if(account != null)
+        if(account.getPlayers() != null)
+          account.getPlayers().values().stream().filter(p -> p != null).forEach(Main.world::verifyClone);
     }
     catch(Exception e)
     {
-      super.sendError("PlayerData loadByAccountId clone",e);
+      super.sendError("PlayerData loadByAccountId clone", e);
     }
 
-    Result result=null;
+    Result result = null;
     try
     {
-      result=getData("SELECT * FROM players WHERE account = '"+id+"'");
-      ResultSet RS=result.resultSet;
+      result = getData("SELECT * FROM players WHERE account = '"+id+"'");
+      ResultSet RS = result.resultSet;
       while(RS.next())
       {
-        if(RS.getInt("server")!=Config.getInstance().serverId)
+        if(RS.getInt("server") != Config.getInstance().serverId)
           continue;
 
-        Player p=Main.world.getPlayer(RS.getInt("id"));
-        if(p!=null)
+        Player p = Main.world.getPlayer(RS.getInt("id"));
+        if(p != null)
         {
-          if(p.getFight()!=null)
+          if(p.getFight() != null)
           {
             continue;
           }
         }
-        HashMap<Integer, Integer> stats=new HashMap<Integer, Integer>();
+        HashMap<Integer, Integer> stats = new HashMap<Integer, Integer>();
 
-        stats.put(Constant.STATS_ADD_VITA,RS.getInt("vitalite"));
-        stats.put(Constant.STATS_ADD_FORC,RS.getInt("force"));
-        stats.put(Constant.STATS_ADD_SAGE,RS.getInt("sagesse"));
-        stats.put(Constant.STATS_ADD_INTE,RS.getInt("intelligence"));
-        stats.put(Constant.STATS_ADD_CHAN,RS.getInt("chance"));
-        stats.put(Constant.STATS_ADD_AGIL,RS.getInt("agilite"));
-        Player player=new Player(RS.getInt("id"),RS.getString("name"),RS.getInt("groupe"),RS.getInt("sexe"),RS.getInt("class"),RS.getInt("color1"),RS.getInt("color2"),RS.getInt("color3"),RS.getLong("kamas"),RS.getInt("spellboost"),RS.getInt("capital"),RS.getInt("energy"),RS.getInt("level"),RS.getLong("xp"),RS.getInt("size"),RS.getInt("gfx"),RS.getByte("alignement"),RS.getInt("account"),stats,RS.getByte("seeFriend"),RS.getByte("seeAlign"),RS.getByte("seeSeller"),RS.getString("canaux"),RS.getShort("map"),RS.getInt("cell"),RS.getString("objets"),RS.getString("storeObjets"),RS.getString("pdvper"),RS.getString("spells"),RS.getString("savepos"),RS.getString("jobs"),RS.getInt("mountxpgive"),RS.getInt("mount"),RS.getInt("honor"),RS.getInt("deshonor"),RS.getInt("alvl"),RS.getString("zaaps"),RS.getInt("title"),RS.getInt("wife"),RS.getString("morphMode"),RS.getString("allTitle"),RS.getString("emotes"),RS.getLong("prison"),false,RS.getString("parcho"),RS.getLong("timeDeblo"),RS.getBoolean("noall"),RS.getString("deadInformation"),RS.getByte("deathCount"),RS.getLong("totalKills"),RS.getInt("tokens"),RS.getInt("apExo"),RS.getInt("mpExo"),RS.getInt("raExo"),RS.getString("rapid"),RS.getInt("song"),true,RS.getInt("ornement"),RS.getString("ornementsList"));
+        stats.put(Constant.STATS_ADD_VITA, RS.getInt("vitalite"));
+        stats.put(Constant.STATS_ADD_FORC, RS.getInt("force"));
+        stats.put(Constant.STATS_ADD_SAGE, RS.getInt("sagesse"));
+        stats.put(Constant.STATS_ADD_INTE, RS.getInt("intelligence"));
+        stats.put(Constant.STATS_ADD_CHAN, RS.getInt("chance"));
+        stats.put(Constant.STATS_ADD_AGIL, RS.getInt("agilite"));
+
+        Player player = new Player(RS.getInt("id"), RS.getString("name"), RS.getInt("groupe"), RS.getInt("sexe"), RS.getInt("class"), RS.getInt("color1"), RS.getInt("color2"), RS.getInt("color3"), RS.getLong("kamas"), RS.getInt("spellboost"), RS.getInt("capital"), RS.getInt("energy"), RS.getInt("level"), RS.getLong("xp"), RS.getInt("size"), RS.getInt("gfx"), RS.getByte("alignement"), RS.getInt("account"), stats, RS.getByte("seeFriend"), RS.getByte("seeAlign"), RS.getByte("seeSeller"), RS.getString("canaux"), RS.getShort("map"), RS.getInt("cell"), RS.getString("objets"), RS.getString("storeObjets"), RS.getString("pdvper"), RS.getString("spells"), RS.getString("savepos"), RS.getString("jobs"), RS.getInt("mountxpgive"), RS.getInt("mount"), RS.getInt("honor"), RS.getInt("deshonor"), RS.getInt("alvl"), RS.getString("zaaps"), RS.getInt("title"), RS.getInt("wife"), RS.getString("morphMode"), RS.getString("allTitle"), RS.getString("emotes"), RS.getLong("prison"), false, RS.getString("parcho"), RS.getLong("timeDeblo"), RS.getBoolean("noall"), RS.getString("deadInformation"), RS.getByte("deathCount"), RS.getLong("totalKills"), RS.getInt("tokens"), RS.getInt("apExo"), RS.getInt("mpExo"), RS.getInt("raExo"), RS.getString("rapid"), RS.getInt("song"), true, RS.getInt("ornement"), RS.getString("ornementsList"));
+
         Main.world.kamas_total += RS.getLong("kamas");
-        if(p!=null)
-          player.setNeededEndFight(p.needEndFight(),p.hasMobGroup());
+
+        if(p != null)
+          player.setNeededEndFight(p.needEndFight(), p.hasMobGroup());
+
         player.VerifAndChangeItemPlace();
         Main.world.addPlayer(player);
-        int guild=Database.getDynamics().getGuildMemberData().isPersoInGuild(RS.getInt("id"));
-        if(guild>=0)
-          player.setGuildMember(Main.world.getGuild(guild).getMember(RS.getInt("id")));
+
+        // MEJORA: Verificación de guildas con el tipo correcto
+        int guildId = Database.getDynamics().getGuildMemberData().isPersoInGuild(RS.getInt("id"));
+        if(guildId >= 0) {
+          // Obtenemos la guilda - asumiendo que getGuild devuelve el tipo correcto
+          soufix.guild.Guild guild = Main.world.getGuild(guildId);
+          if(guild != null) {
+            // Obtenemos el miembro con el tipo correcto
+            soufix.guild.GuildMember member = guild.getMember(RS.getInt("id"));
+            if(member != null) {
+              player.setGuildMember(member);
+            }
+          }
+        }
       }
     }
     catch(Exception e)
     {
-      super.sendError("PlayerData loadByAccountId",e);
-    } finally
+      super.sendError("PlayerData loadByAccountId", e);
+    }
+    finally
     {
       close(result);
     }
